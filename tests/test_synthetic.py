@@ -32,3 +32,14 @@ def test_only_the_undated_report_needs_review():
             assert counts == {"valid": 0, "needs_review": 1, "invalid": 0}
         else:
             assert counts["needs_review"] == counts["invalid"] == 0, doc.document_id
+
+
+def test_seeding_twice_can_skip_existing_reports():
+    from app.database import AlreadyExistsError, DuplicateDocumentError, InMemoryRepository
+    from app.synthetic.histories import seed_repository
+
+    repo = InMemoryRepository()
+    assert seed_repository(repo) == 15
+    assert seed_repository(repo, skip_existing=True) == 0
+    with pytest.raises((AlreadyExistsError, DuplicateDocumentError)):
+        seed_repository(repo)

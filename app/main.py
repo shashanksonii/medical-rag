@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app import __version__
-from app.api import ask, health, patients
+from app.api import ask, health, patients, ui
 from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
@@ -84,4 +84,5 @@ def create_app(
     app.include_router(health.router)
     app.include_router(patients.router)
     app.include_router(ask.router)
+    app.include_router(ui.router)
     return app
