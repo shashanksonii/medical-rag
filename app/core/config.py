@@ -58,6 +58,38 @@ class Settings(BaseSettings):
     ocr_psm: int = Field(default=6, ge=3, le=13)  # Tesseract page segmentation mode
     ocr_timeout_seconds: int = Field(default=120, ge=5, le=1800)
 
+    # --- Database (Milestone 4) ---
+    # PostgreSQL in normal use. Tests and quick demos may use "sqlite:///..." or "memory".
+    database_url: str = "postgresql+psycopg://medrag:medrag@localhost:5432/medrag"
+    database_echo: bool = False
+
+    # --- Longitudinal analysis (Milestone 5) ---
+    # Relative change below this fraction of the first value counts as "stable".
+    trend_stable_tolerance: float = Field(default=0.05, ge=0.0, le=1.0)
+
+    # --- Retrieval (Milestones 6-7) ---
+    # "sentence-transformers" (normal use) or "hashing" (offline stand-in used by tests).
+    embedding_backend: Literal["sentence-transformers", "hashing"] = "sentence-transformers"
+    # Multilingual model so English, Hindi and Hinglish queries share one vector space.
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    # "faiss" (normal use) or "numpy" (exact search; same results, no FAISS needed).
+    vector_index_backend: Literal["faiss", "numpy"] = "faiss"
+    knowledge_dir: Path = Path("data/curated_knowledge")
+    chunk_size_words: int = Field(default=120, ge=20, le=1000)
+    chunk_overlap_words: int = Field(default=30, ge=0, le=500)
+    retrieval_top_k: int = Field(default=4, ge=1, le=50)
+    # Knowledge chunks scoring below this similarity are not used as evidence.
+    knowledge_min_score: float = Field(default=0.25, ge=-1.0, le=1.0)
+
+    # --- Generation (Milestones 8-9) ---
+    # "ollama" (normal use, via LangChain when installed), or "extractive"
+    # (deterministic offline stand-in that only restates evidence; used by tests).
+    llm_backend: Literal["ollama", "extractive"] = "ollama"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.1:8b"
+    llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    llm_timeout_seconds: int = Field(default=180, ge=5, le=3600)
+
     @field_validator("log_level", mode="before")
     @classmethod
     def _normalise_log_level(cls, value: object) -> str:

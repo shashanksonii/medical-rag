@@ -14,3 +14,7 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# The alembic/ migrations folder would otherwise make ruff treat the library as local code.
+known-third-party = ["alembic"]

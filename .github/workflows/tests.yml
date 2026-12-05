@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: medrag
+          POSTGRES_PASSWORD: medrag
+          POSTGRES_DB: medrag_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U medrag" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      MEDRAG_TEST_POSTGRES_URL: postgresql+psycopg://medrag:medrag@localhost:5432/medrag_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Tesseract OCR
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - name: Install Python dependencies (CPU-only PyTorch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Alembic migration on PostgreSQL (upgrade, downgrade, upgrade)
+        env:
+          MEDRAG_DATABASE_URL: postgresql+psycopg://medrag:medrag@localhost:5432/medrag_test
+        run: alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic downgrade base
+      - name: Tests
+        run: python -m pytest -q
+      - name: Offline demo and pipeline-check evaluation
+        run: |
+          python -m scripts.demo --offline > /dev/null
+          python -m scripts.run_rag_evaluation --backend extractive --embedder hashing --run-name ci

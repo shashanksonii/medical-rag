@@ -15,59 +15,48 @@ are compared in a controlled experiment, in English, Hindi and Hinglish.
 
 ## Status
 
-Milestones 1 (project foundation), 2 (document ingestion) and 3 (structured extraction) are implemented. See
-[docs/MILESTONES.md](docs/MILESTONES.md) for the full checklist.
+All eleven milestones are implemented (see [docs/MILESTONES.md](docs/MILESTONES.md)):
+ingestion (PDF text layer + OCR), validated extraction, PostgreSQL storage, descriptive trends,
+knowledge and patient-history retrieval, three RAG configurations behind one interface, evidence
+citations with abstention in English / Hindi / Hinglish, the research evaluation, and the
+integrated demo. Architecture diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Evaluation
+protocol and how to produce the reported results: [docs/EVALUATION.md](docs/EVALUATION.md).
 
-## Technology stack (locked)
+## Technology stack
 
 Python, FastAPI + Uvicorn, Pydantic, PyMuPDF, Tesseract + Pillow, PostgreSQL, SQLAlchemy, Alembic,
-pandas + NumPy, Ollama, Sentence Transformers, FAISS, scikit-learn, pytest, matplotlib.
-Installed so far: FastAPI, Uvicorn, Pydantic, pydantic-settings (Milestone 1) and PyMuPDF,
-Pillow, pytesseract (Milestone 2; `pytesseract` is a thin wrapper, the Tesseract program is a
-separate Windows install - see below). The rest arrives with the milestone that needs it.
+pandas + NumPy, Sentence Transformers, FAISS, LangChain + Ollama, scikit-learn, pytest + Ruff,
+matplotlib. Every heavy component sits behind a small interface with a lightweight stand-in
+(in-memory store, hashing embedder, NumPy index, extractive answer writer), so the full test suite
+runs on any laptop; the stand-ins are never used for reported results.
 
 ## Project layout
 
 ```text
 medical-rag/
 ├── app/
-│   ├── __init__.py          # package + __version__
-│   ├── main.py              # create_app() factory
-│   ├── api/
-│   │   └── health.py        # GET /health
-│   ├── core/
-│   │   ├── config.py        # typed settings (MEDRAG_* env vars / .env)
-│   │   ├── logging.py       # idempotent logging setup
-│   │   └── middleware.py    # request IDs + request logging
-│   ├── ingestion/           # Milestone 2
-│   │   ├── service.py       # ingest_file() / ingest_bytes() - the entry point
-│   │   ├── pdf_extractor.py # PyMuPDF text layer + per-page OCR fallback
-│   │   ├── ocr.py           # Tesseract engine, image loading/preparation
-│   │   ├── layout.py        # words -> table-preserving text rows
-│   │   ├── preprocessing.py # number/unit-safe text cleanup
-│   │   ├── schemas.py       # IngestedDocument / PageText / TextLine
-│   │   └── errors.py        # typed errors with stable codes
-│   └── extraction/          # Milestone 3
-│       ├── service.py       # extract_observations() - the entry point
-│       ├── parser.py        # table rows, single-line results, dates, patient IDs
-│       ├── normalizer.py    # test-name aliases and unit spellings
-│       ├── validator.py     # checks -> flags -> valid / needs_review / invalid
-│       ├── evaluators.py    # precision/recall/F1 and accuracy against ground truth
-│       └── schemas.py       # Observation / ExtractionResult
+│   ├── main.py              # create_app() factory: /health, /patients/..., /ask
+│   ├── pipeline.py          # file -> ingestion -> extraction -> storage (upload pipeline)
+│   ├── api/                 # health.py, patients.py (M4-M5), ask.py (M8), deps.py
+│   ├── core/                # config, logging, request middleware (M1)
+│   ├── ingestion/           # M2: PyMuPDF text layer, Tesseract OCR, row reconstruction
+│   ├── extraction/          # M3: parsing, normalisation, validation, extraction metrics
+│   ├── database/            # M4: SQLAlchemy models, repositories (SQL + in-memory), records
+│   ├── longitudinal/        # M5: descriptive trends (direction, range pattern, summaries)
+│   ├── retrieval/           # M6-M7: chunking, embeddings, FAISS index, knowledge + patient retrieval,
+│   │                        #        query understanding (language, tests, time) in 3 languages
+│   ├── generation/          # M8-M9: prompts, Ollama/LangChain client, RAG A/B/C, citation checks,
+│   │                        #        abstention, fixed Hindi/Hinglish phrases
+│   ├── evaluation/          # M10: question set loader, metrics, runner, tables/plots/failures
+│   └── synthetic/           # synthetic longitudinal patients P101-P105 (made-up values)
+├── alembic/ + alembic.ini   # database migrations (M4)
 ├── data/
-│   ├── synthetic_reports/   # synthetic test reports (later milestones)
-│   ├── curated_knowledge/   # curated medical knowledge base (later milestones)
-│   └── evaluation/          # fixed evaluation sets (later milestones)
-├── docs/MILESTONES.md       # checklist + documented defaults
-├── scripts/
-│   ├── ingest_file.py       # CLI: python -m scripts.ingest_file <file>
-│   └── make_sample_reports.py  # regenerates the synthetic samples
-├── tests/
-│   └── factories.py         # synthetic PDFs/images + FakeOCR (no binary fixtures needed)
-├── .env.example
-├── pyproject.toml           # pytest + ruff configuration
-├── requirements.txt         # runtime dependencies
-└── requirements-dev.txt     # runtime + test/lint dependencies
+│   ├── synthetic_reports/   # synthetic sample reports
+│   ├── curated_knowledge/   # 12 short markdown files: the [K] knowledge base (M6)
+│   └── evaluation/          # extraction ground truth (M3), rag/questions.json (M10)
+├── docs/                    # MILESTONES.md, ARCHITECTURE.md, EVALUATION.md
+├── scripts/                 # CLIs: ingest, extract, init_db, seed, ask, demo, evaluations
+└── tests/                   # 300+ tests; one shared contract for every storage backend
 ```
 
 ## Setup (Windows PowerShell)
@@ -83,8 +72,9 @@ py -m venv .venv
 # If activation is blocked, allow scripts for this session only, then retry:
 #   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
-# 2. Install dependencies
+# 2. Install dependencies (CPU-only PyTorch first keeps the download small)
 python -m pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements-dev.txt
 
 # 3. Create your local configuration (optional - defaults work without it)
@@ -201,6 +191,107 @@ implausible (for example a lost decimal point) are listed in `flags`, and `valid
 `valid`, `needs_review` or `invalid`. Nothing is guessed or auto-corrected. Add test-name spellings in
 `app/extraction/normalizer.py` (`TEST_ALIASES`).
 
+## Database (Milestone 4)
+
+PostgreSQL is the normal store. Create a database and user once (psql or pgAdmin):
+
+```sql
+CREATE USER medrag WITH PASSWORD 'medrag';
+CREATE DATABASE medrag OWNER medrag;
+```
+
+Then set `MEDRAG_DATABASE_URL` in `.env` (default:
+`postgresql+psycopg://medrag:medrag@localhost:5432/medrag`) and create the tables:
+
+```powershell
+alembic upgrade head                  # or: python -m scripts.init_db
+python -m scripts.seed_synthetic      # load synthetic patients P101-P105 (15 reports)
+```
+
+No PostgreSQL at hand? Use `MEDRAG_DATABASE_URL=sqlite:///data/medrag.db` (tables are created
+automatically) or `MEDRAG_DATABASE_URL=memory` (lost when the process stops).
+
+Tables: `patients`, `documents` (one per uploaded file; the same file cannot be stored twice for a
+patient) and `observations` (every extracted value with its provenance, flags and status). Every
+observation query filters by `patient_id`. All statuses are stored; only `valid` observations
+are used for trends and answers.
+
+## API (Milestones 4, 5, 8)
+
+```powershell
+uvicorn app.main:create_app --factory --reload     # then open http://127.0.0.1:8000/docs
+```
+
+| Method and path | What it does |
+|---|---|
+| `POST /patients` | Register a pseudonymous patient (`{"patient_id": "P001"}`) |
+| `GET /patients`, `GET /patients/{id}` | List / get patients |
+| `POST /patients/{id}/reports` | Upload a PDF/JPG/PNG: ingest, extract, validate, store |
+| `GET /patients/{id}/reports[/{document_id}]` | Reports, or one report with all its observations |
+| `DELETE /patients/{id}/reports/{document_id}` | Delete a report and its observations |
+| `GET /patients/{id}/observations?test=&status=&start=&end=` | Stored observations |
+| `GET /patients/{id}/trends?test=` | Descriptive trends (Milestone 5) |
+| `POST /ask` | `{"question", "patient_id", "configuration": "general"/"patient"/"dual"}` |
+
+Example upload: `curl -F "file=@data/synthetic_reports/sample_digital.pdf" http://127.0.0.1:8000/patients/P001/reports`
+(`python -m scripts.make_history_pdfs` writes the synthetic histories as PDFs to upload.)
+
+## Trends (Milestone 5)
+
+For each test (one series per unit; units are never converted) the system describes the
+direction (`increasing`, `decreasing`, `stable`, `fluctuating`, `insufficient_data`) and the
+position against the printed range (`within_range`, `newly_outside_range`,
+`repeatedly_outside_range`, `returned_to_range`, ...), using the lab's printed H/L flag first.
+Fewer than two dated valid values -> `insufficient_data`. Descriptive only, never a diagnosis.
+
+## Ask questions: the three RAG configurations (Milestones 6-9)
+
+Install Ollama from <https://ollama.com>, then:
+
+```powershell
+ollama pull llama3.1:8b
+python -m scripts.build_knowledge_index             # downloads the embedding model once
+python -m scripts.ask "Mera Hb kaise badla hai?" --patient P101 --compare
+```
+
+```python
+from app.generation import answer_question
+
+answer = answer_question("मेरा HbA1c कैसे बदला?", "P102", configuration="dual")
+print(answer.answer)  # cites [R1] (patient record) and [K1] (knowledge)
+for c in answer.citations:
+    print(c.citation, c.source)  # e.g. R1 -> DOC-P102-04, page 1, line 5
+```
+
+* **A - general**: curated knowledge only, `[K]` citations; cannot see the patient's records.
+* **B - patient**: the patient's own valid observations and trends only, `[R]` citations.
+* **C - dual**: both, kept apart ("From your reports" then "General medical information").
+
+Every answer is checked after generation: citations must point to evidence that was really
+given and allowed for the configuration, and numbers must appear in the cited evidence.
+Without evidence, or when the answer cannot be matched to it, the system abstains with a fixed
+sentence in the question's language. Questions in Hindi (Devanagari) and Hinglish are detected
+automatically and answered in the same language.
+
+## Research evaluation (Milestone 10)
+
+```powershell
+python -m scripts.run_rag_evaluation --backend ollama --embedder sentence-transformers
+```
+
+51 questions (17 groups x English/Hindi/Hinglish; general knowledge, patient history, both
+sources, unanswerable) x 3 configurations. Results go to `results/rag/<run>/`: `report.md`,
+CSV tables, three figures, every answer with its scores, and failure cases. See
+[docs/EVALUATION.md](docs/EVALUATION.md). `--backend extractive --embedder hashing` runs the same
+pipeline without a model; it checks the code only and is labelled "not research results".
+
+## End-to-end demo (Milestone 11)
+
+```powershell
+python -m scripts.demo            # with Ollama
+python -m scripts.demo --offline  # without a model
+```
+
 ## Run the tests and lint checks
 
 ```powershell
@@ -209,8 +300,10 @@ ruff check .
 ruff format --check .
 ```
 
-Tests that run real Tesseract are skipped automatically when it is not installed
-(`python -m pytest -rs` shows which). Install Tesseract and run again to execute them.
+Tests that need Tesseract, SQLAlchemy, FastAPI or FAISS are skipped automatically when those
+are not installed (`python -m pytest -rs` shows which). To also run the repository contract
+tests against PostgreSQL, point `MEDRAG_TEST_POSTGRES_URL` at an empty test database (its tables
+are recreated). GitHub Actions runs everything, including PostgreSQL, on every pull request.
 
 ## Configuration
 
@@ -235,6 +328,18 @@ All settings are environment variables with the `MEDRAG_` prefix, or entries in 
 | `MEDRAG_OCR_PSM` | `6` | Tesseract page segmentation mode (6 kept decimals reliably in testing) |
 | `MEDRAG_OCR_TIMEOUT_SECONDS` | `120` | Per-page OCR time limit |
 
+| `MEDRAG_DATABASE_URL` | PostgreSQL on localhost | `postgresql+psycopg://...`, `sqlite:///...` or `memory` |
+| `MEDRAG_TREND_STABLE_TOLERANCE` | `0.05` | Changes below this share of the first value count as stable |
+| `MEDRAG_EMBEDDING_BACKEND` | `sentence-transformers` | Or `hashing` (offline stand-in) |
+| `MEDRAG_EMBEDDING_MODEL` | `paraphrase-multilingual-MiniLM-L12-v2` | Multilingual sentence-transformers model |
+| `MEDRAG_VECTOR_INDEX_BACKEND` | `faiss` | Or `numpy` (exact search without FAISS) |
+| `MEDRAG_CHUNK_SIZE_WORDS` / `_OVERLAP_WORDS` | `120` / `30` | Knowledge chunking |
+| `MEDRAG_RETRIEVAL_TOP_K` | `4` | Evidence items per source |
+| `MEDRAG_KNOWLEDGE_MIN_SCORE` | `0.25` | Knowledge chunks below this similarity are not used |
+| `MEDRAG_LLM_BACKEND` | `ollama` | Or `extractive` (offline stand-in, not a language model) |
+| `MEDRAG_OLLAMA_BASE_URL` / `_MODEL` | `http://localhost:11434` / `llama3.1:8b` | Local model |
+| `MEDRAG_LLM_TEMPERATURE` | `0.0` | Deterministic answers for the evaluation |
+
 `MEDRAG_HOST` and `MEDRAG_PORT` are read into the settings object but uvicorn takes its bind
 address from the command line. To use a different port, run
 `uvicorn app.main:create_app --factory --reload --port 8100`.
@@ -246,12 +351,5 @@ address from the command line. To use a different port, run
   strings or report text. Keep it that way in later milestones.
 - Ingestion logs only the document ID, type and page counts - never filenames or text.
 - Patient identifiers must be pseudonymous (for example `P001`).
-- `.env` is git-ignored; never commit credentials..
-
-## Git
-
-```powershell
-git init
-git add .
-git commit -m "Milestone 1: project foundation"
-```
+- `.env` is git-ignored; never commit credentials.
+- Answers are descriptive and carry a disclaimer; prompts forbid diagnoses, medicines and doses.
