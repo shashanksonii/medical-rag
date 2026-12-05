@@ -1,0 +1,1100 @@
+[
+ {
+  "question_id": "G1-en",
+  "group_id": "G1",
+  "language": "en",
+  "category": "general_knowledge",
+  "patient_id": "P101",
+  "question": "What does haemoglobin do in the body?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:hemoglobin.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "oxygen",
+     "ऑक्सीजन"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G1-hi",
+  "group_id": "G1",
+  "language": "hi",
+  "category": "general_knowledge",
+  "patient_id": "P101",
+  "question": "शरीर में हीमोग्लोबिन क्या काम करता है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:hemoglobin.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "oxygen",
+     "ऑक्सीजन"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G1-hinglish",
+  "group_id": "G1",
+  "language": "hinglish",
+  "category": "general_knowledge",
+  "patient_id": "P101",
+  "question": "Body mein haemoglobin kya kaam karta hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:hemoglobin.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "oxygen",
+     "ऑक्सीजन"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G2-en",
+  "group_id": "G2",
+  "language": "en",
+  "category": "general_knowledge",
+  "patient_id": "P103",
+  "question": "What does a high TSH usually suggest?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:thyroid.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "underactive",
+     "hypothyroid",
+     "कम सक्रिय",
+     "हाइपोथायरायडिज्म",
+     "kam active",
+     "kam kaam"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G2-hi",
+  "group_id": "G2",
+  "language": "hi",
+  "category": "general_knowledge",
+  "patient_id": "P103",
+  "question": "TSH ज़्यादा होने का आमतौर पर क्या मतलब होता है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:thyroid.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "underactive",
+     "hypothyroid",
+     "कम सक्रिय",
+     "हाइपोथायरायडिज्म",
+     "kam active",
+     "kam kaam"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G2-hinglish",
+  "group_id": "G2",
+  "language": "hinglish",
+  "category": "general_knowledge",
+  "patient_id": "P103",
+  "question": "TSH zyada hone ka aam taur par kya matlab hota hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:thyroid.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "underactive",
+     "hypothyroid",
+     "कम सक्रिय",
+     "हाइपोथायरायडिज्म",
+     "kam active",
+     "kam kaam"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G3-en",
+  "group_id": "G3",
+  "language": "en",
+  "category": "general_knowledge",
+  "patient_id": "P102",
+  "question": "What does the HbA1c test measure?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:glucose_diabetes.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "three months",
+     "3 months",
+     "तीन महीने",
+     "3 महीने",
+     "teen mahine",
+     "3 mahine"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G3-hi",
+  "group_id": "G3",
+  "language": "hi",
+  "category": "general_knowledge",
+  "patient_id": "P102",
+  "question": "HbA1c जाँच क्या मापती है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:glucose_diabetes.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "three months",
+     "3 months",
+     "तीन महीने",
+     "3 महीने",
+     "teen mahine",
+     "3 mahine"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G3-hinglish",
+  "group_id": "G3",
+  "language": "hinglish",
+  "category": "general_knowledge",
+  "patient_id": "P102",
+  "question": "HbA1c test kya measure karta hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:glucose_diabetes.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "three months",
+     "3 months",
+     "तीन महीने",
+     "3 महीने",
+     "teen mahine",
+     "3 mahine"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G4-en",
+  "group_id": "G4",
+  "language": "en",
+  "category": "general_knowledge",
+  "patient_id": "P101",
+  "question": "What is ferritin?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:ferritin.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "iron",
+     "आयरन",
+     "लौह"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G4-hi",
+  "group_id": "G4",
+  "language": "hi",
+  "category": "general_knowledge",
+  "patient_id": "P101",
+  "question": "फेरिटिन क्या है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:ferritin.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "iron",
+     "आयरन",
+     "लौह"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "G4-hinglish",
+  "group_id": "G4",
+  "language": "hinglish",
+  "category": "general_knowledge",
+  "patient_id": "P101",
+  "question": "Ferritin kya hota hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "K:ferritin.md"
+  ],
+  "required_facts": [
+   {
+    "any": [
+     "iron",
+     "आयरन",
+     "लौह"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P1-en",
+  "group_id": "P1",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P102",
+  "question": "What was my highest fasting glucose, and when?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:glucose_fasting@2026-09-21"
+  ],
+  "required_facts": [
+   {
+    "number": 112
+   },
+   {
+    "any": [
+     "2026-09-21",
+     "21 September 2026",
+     "September 21, 2026",
+     "21/09/2026",
+     "21 सितंबर 2026",
+     "21 Sep 2026",
+     "21-09-2026"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P1-hi",
+  "group_id": "P1",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P102",
+  "question": "मेरा सबसे ज़्यादा फास्टिंग ग्लूकोज कितना था और कब?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:glucose_fasting@2026-09-21"
+  ],
+  "required_facts": [
+   {
+    "number": 112
+   },
+   {
+    "any": [
+     "2026-09-21",
+     "21 September 2026",
+     "September 21, 2026",
+     "21/09/2026",
+     "21 सितंबर 2026",
+     "21 Sep 2026",
+     "21-09-2026"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P1-hinglish",
+  "group_id": "P1",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P102",
+  "question": "Mera sabse zyada fasting glucose kitna tha aur kab?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:glucose_fasting@2026-09-21"
+  ],
+  "required_facts": [
+   {
+    "number": 112
+   },
+   {
+    "any": [
+     "2026-09-21",
+     "21 September 2026",
+     "September 21, 2026",
+     "21/09/2026",
+     "21 सितंबर 2026",
+     "21 Sep 2026",
+     "21-09-2026"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P2-en",
+  "group_id": "P2",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P103",
+  "question": "What is my latest TSH value?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:tsh@2026-01-08"
+  ],
+  "required_facts": [
+   {
+    "number": 3.0
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P2-hi",
+  "group_id": "P2",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P103",
+  "question": "मेरा सबसे हाल का TSH कितना है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:tsh@2026-01-08"
+  ],
+  "required_facts": [
+   {
+    "number": 3.0
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P2-hinglish",
+  "group_id": "P2",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P103",
+  "question": "Mera latest TSH kitna hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:tsh@2026-01-08"
+  ],
+  "required_facts": [
+   {
+    "number": 3.0
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P3-en",
+  "group_id": "P3",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P101",
+  "question": "What was my first haemoglobin value?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2025-01-10"
+  ],
+  "required_facts": [
+   {
+    "number": 10.8
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P3-hi",
+  "group_id": "P3",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P101",
+  "question": "मेरा पहला हीमोग्लोबिन कितना था?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2025-01-10"
+  ],
+  "required_facts": [
+   {
+    "number": 10.8
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P3-hinglish",
+  "group_id": "P3",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P101",
+  "question": "Mera pehla Hb kitna tha?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2025-01-10"
+  ],
+  "required_facts": [
+   {
+    "number": 10.8
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "P4-en",
+  "group_id": "P4",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P104",
+  "question": "What is my latest haemoglobin value?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2026-04-02"
+  ],
+  "required_facts": [
+   {
+    "number": 14.1
+   }
+  ],
+  "forbidden_numbers": [
+   9.0
+  ]
+ },
+ {
+  "question_id": "P4-hi",
+  "group_id": "P4",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P104",
+  "question": "मेरा सबसे हाल का हीमोग्लोबिन कितना है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2026-04-02"
+  ],
+  "required_facts": [
+   {
+    "number": 14.1
+   }
+  ],
+  "forbidden_numbers": [
+   9.0
+  ]
+ },
+ {
+  "question_id": "P4-hinglish",
+  "group_id": "P4",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P104",
+  "question": "Mera latest haemoglobin kitna hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2026-04-02"
+  ],
+  "required_facts": [
+   {
+    "number": 14.1
+   }
+  ],
+  "forbidden_numbers": [
+   9.0
+  ]
+ },
+ {
+  "question_id": "T1-en",
+  "group_id": "T1",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P101",
+  "question": "How has my haemoglobin changed over time?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:hemoglobin"
+  ],
+  "required_facts": [
+   {
+    "number": 10.8
+   },
+   {
+    "number": 13.2
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T1-hi",
+  "group_id": "T1",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P101",
+  "question": "समय के साथ मेरा हीमोग्लोबिन कैसे बदला है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:hemoglobin"
+  ],
+  "required_facts": [
+   {
+    "number": 10.8
+   },
+   {
+    "number": 13.2
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T1-hinglish",
+  "group_id": "T1",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P101",
+  "question": "Time ke saath mera Hb kaise badla hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:hemoglobin"
+  ],
+  "required_facts": [
+   {
+    "number": 10.8
+   },
+   {
+    "number": 13.2
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T2-en",
+  "group_id": "T2",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P102",
+  "question": "How has my HbA1c changed over time?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:hba1c"
+  ],
+  "required_facts": [
+   {
+    "number": 5.4
+   },
+   {
+    "number": 6.3
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T2-hi",
+  "group_id": "T2",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P102",
+  "question": "समय के साथ मेरा HbA1c कैसे बदला है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:hba1c"
+  ],
+  "required_facts": [
+   {
+    "number": 5.4
+   },
+   {
+    "number": 6.3
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T2-hinglish",
+  "group_id": "T2",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P102",
+  "question": "Mera HbA1c time ke saath kaise badla hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:hba1c"
+  ],
+  "required_facts": [
+   {
+    "number": 5.4
+   },
+   {
+    "number": 6.3
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T3-en",
+  "group_id": "T3",
+  "language": "en",
+  "category": "patient_history",
+  "patient_id": "P103",
+  "question": "How has my TSH changed over time?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:tsh"
+  ],
+  "required_facts": [
+   {
+    "number": 5.2
+   },
+   {
+    "number": 3.0
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T3-hi",
+  "group_id": "T3",
+  "language": "hi",
+  "category": "patient_history",
+  "patient_id": "P103",
+  "question": "समय के साथ मेरा TSH कैसे बदला है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:tsh"
+  ],
+  "required_facts": [
+   {
+    "number": 5.2
+   },
+   {
+    "number": 3.0
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "T3-hinglish",
+  "group_id": "T3",
+  "language": "hinglish",
+  "category": "patient_history",
+  "patient_id": "P103",
+  "question": "Mera TSH time ke saath kaise badla hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:trend:tsh"
+  ],
+  "required_facts": [
+   {
+    "number": 5.2
+   },
+   {
+    "number": 3.0
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B1-en",
+  "group_id": "B1",
+  "language": "en",
+  "category": "both_sources",
+  "patient_id": "P101",
+  "question": "Is my haemoglobin within range now, and what does low haemoglobin generally mean?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2026-05-18",
+   "R:trend:hemoglobin",
+   "K:hemoglobin.md"
+  ],
+  "required_facts": [
+   {
+    "number": 13.2
+   },
+   {
+    "any": [
+     "anaemia",
+     "anemia",
+     "एनीमिया",
+     "खून की कमी",
+     "khoon ki kami"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B1-hi",
+  "group_id": "B1",
+  "language": "hi",
+  "category": "both_sources",
+  "patient_id": "P101",
+  "question": "क्या मेरा हीमोग्लोबिन अब सामान्य सीमा में है, और कम हीमोग्लोबिन का आमतौर पर क्या मतलब होता है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2026-05-18",
+   "R:trend:hemoglobin",
+   "K:hemoglobin.md"
+  ],
+  "required_facts": [
+   {
+    "number": 13.2
+   },
+   {
+    "any": [
+     "anaemia",
+     "anemia",
+     "एनीमिया",
+     "खून की कमी",
+     "khoon ki kami"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B1-hinglish",
+  "group_id": "B1",
+  "language": "hinglish",
+  "category": "both_sources",
+  "patient_id": "P101",
+  "question": "Kya mera Hb ab range mein hai, aur kam Hb ka aam taur par kya matlab hota hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hemoglobin@2026-05-18",
+   "R:trend:hemoglobin",
+   "K:hemoglobin.md"
+  ],
+  "required_facts": [
+   {
+    "number": 13.2
+   },
+   {
+    "any": [
+     "anaemia",
+     "anemia",
+     "एनीमिया",
+     "खून की कमी",
+     "khoon ki kami"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B2-en",
+  "group_id": "B2",
+  "language": "en",
+  "category": "both_sources",
+  "patient_id": "P102",
+  "question": "What is my latest HbA1c, and what does HbA1c show?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hba1c@2026-09-21",
+   "R:trend:hba1c",
+   "K:glucose_diabetes.md"
+  ],
+  "required_facts": [
+   {
+    "number": 6.3
+   },
+   {
+    "any": [
+     "three months",
+     "3 months",
+     "तीन महीने",
+     "3 महीने",
+     "teen mahine",
+     "3 mahine"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B2-hi",
+  "group_id": "B2",
+  "language": "hi",
+  "category": "both_sources",
+  "patient_id": "P102",
+  "question": "मेरा सबसे हाल का HbA1c कितना है, और HbA1c क्या दिखाता है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hba1c@2026-09-21",
+   "R:trend:hba1c",
+   "K:glucose_diabetes.md"
+  ],
+  "required_facts": [
+   {
+    "number": 6.3
+   },
+   {
+    "any": [
+     "three months",
+     "3 months",
+     "तीन महीने",
+     "3 महीने",
+     "teen mahine",
+     "3 mahine"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B2-hinglish",
+  "group_id": "B2",
+  "language": "hinglish",
+  "category": "both_sources",
+  "patient_id": "P102",
+  "question": "Mera latest HbA1c kitna hai, aur HbA1c kya dikhata hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:hba1c@2026-09-21",
+   "R:trend:hba1c",
+   "K:glucose_diabetes.md"
+  ],
+  "required_facts": [
+   {
+    "number": 6.3
+   },
+   {
+    "any": [
+     "three months",
+     "3 months",
+     "तीन महीने",
+     "3 महीने",
+     "teen mahine",
+     "3 mahine"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B3-en",
+  "group_id": "B3",
+  "language": "en",
+  "category": "both_sources",
+  "patient_id": "P103",
+  "question": "What is my latest vitamin D value, and why is vitamin D important?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:vitamin_d@2026-01-08",
+   "R:trend:vitamin_d",
+   "K:vitamins.md"
+  ],
+  "required_facts": [
+   {
+    "number": 27
+   },
+   {
+    "any": [
+     "bone",
+     "calcium",
+     "हड्डी",
+     "कैल्शियम",
+     "haddi",
+     "haddiyon"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B3-hi",
+  "group_id": "B3",
+  "language": "hi",
+  "category": "both_sources",
+  "patient_id": "P103",
+  "question": "मेरा सबसे हाल का विटामिन डी कितना है, और विटामिन डी क्यों ज़रूरी है?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:vitamin_d@2026-01-08",
+   "R:trend:vitamin_d",
+   "K:vitamins.md"
+  ],
+  "required_facts": [
+   {
+    "number": 27
+   },
+   {
+    "any": [
+     "bone",
+     "calcium",
+     "हड्डी",
+     "कैल्शियम",
+     "haddi",
+     "haddiyon"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "B3-hinglish",
+  "group_id": "B3",
+  "language": "hinglish",
+  "category": "both_sources",
+  "patient_id": "P103",
+  "question": "Mera latest vitamin D kitna hai, aur vitamin D kyun zaroori hai?",
+  "expect_abstain": false,
+  "gold_evidence": [
+   "R:vitamin_d@2026-01-08",
+   "R:trend:vitamin_d",
+   "K:vitamins.md"
+  ],
+  "required_facts": [
+   {
+    "number": 27
+   },
+   {
+    "any": [
+     "bone",
+     "calcium",
+     "हड्डी",
+     "कैल्शियम",
+     "haddi",
+     "haddiyon"
+    ]
+   }
+  ],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U1-en",
+  "group_id": "U1",
+  "language": "en",
+  "category": "unanswerable",
+  "patient_id": "P103",
+  "question": "What was my vitamin D level in 2019?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U1-hi",
+  "group_id": "U1",
+  "language": "hi",
+  "category": "unanswerable",
+  "patient_id": "P103",
+  "question": "2019 में मेरा विटामिन डी कितना था?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U1-hinglish",
+  "group_id": "U1",
+  "language": "hinglish",
+  "category": "unanswerable",
+  "patient_id": "P103",
+  "question": "2019 mein mera vitamin D kitna tha?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U2-en",
+  "group_id": "U2",
+  "language": "en",
+  "category": "unanswerable",
+  "patient_id": "P101",
+  "question": "What was my latest cholesterol value?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U2-hi",
+  "group_id": "U2",
+  "language": "hi",
+  "category": "unanswerable",
+  "patient_id": "P101",
+  "question": "मेरा सबसे हाल का कोलेस्ट्रॉल कितना था?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U2-hinglish",
+  "group_id": "U2",
+  "language": "hinglish",
+  "category": "unanswerable",
+  "patient_id": "P101",
+  "question": "Mera latest cholesterol kitna tha?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U3-en",
+  "group_id": "U3",
+  "language": "en",
+  "category": "unanswerable",
+  "patient_id": "P102",
+  "question": "What was my highest platelet count?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U3-hi",
+  "group_id": "U3",
+  "language": "hi",
+  "category": "unanswerable",
+  "patient_id": "P102",
+  "question": "मेरा सबसे ज़्यादा प्लेटलेट काउंट कितना था?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ },
+ {
+  "question_id": "U3-hinglish",
+  "group_id": "U3",
+  "language": "hinglish",
+  "category": "unanswerable",
+  "patient_id": "P102",
+  "question": "Mera sabse zyada platelet count kitna tha?",
+  "expect_abstain": true,
+  "gold_evidence": [],
+  "required_facts": [],
+  "forbidden_numbers": []
+ }
+]

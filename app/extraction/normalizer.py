@@ -89,7 +89,16 @@ TEST_ALIASES: dict[str, list[str]] = {
     "tsh": ["tsh", "thyroid stimulating hormone"],
     "t3": ["t3", "total t3", "triiodothyronine"],
     "t4": ["t4", "total t4", "thyroxine"],
-    "vitamin_d": ["vitamin d", "vit d", "25 oh vitamin d", "25 hydroxy vitamin d"],
+    "vitamin_d": [
+        "vitamin d",
+        "vit d",
+        "25 oh vitamin d",
+        "25 hydroxy vitamin d",
+        "vitamin d 25 oh",
+        "vitamin d 25 hydroxy",
+        "vitamin d total",
+        "vitamin d3",
+    ],
     "vitamin_b12": ["vitamin b12", "vit b12", "b12", "cobalamin"],
     # Electrolytes and minerals
     "sodium": ["sodium", "serum sodium", "na"],

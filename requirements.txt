@@ -12,5 +12,24 @@ PyMuPDF>=1.26,<2
 Pillow>=10.1          # ImageFont.load_default(size=...) is used by the test fixtures
 pytesseract>=0.3.10   # thin wrapper; the Tesseract program itself is installed separately
 
-# Later milestones add SQLAlchemy/Alembic/psycopg, pandas/NumPy,
-# sentence-transformers, faiss-cpu, scikit-learn, matplotlib, etc.
+python-multipart>=0.0.9   # file uploads in FastAPI (POST /patients/{id}/reports)
+
+# Milestone 4: database
+SQLAlchemy>=2.0,<3.0
+alembic>=1.13,<2.0
+psycopg[binary]>=3.1,<4.0  # PostgreSQL driver (URL scheme postgresql+psycopg://)
+
+# Milestones 5 and 10: analysis, evaluation tables and plots
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.8
+
+# Milestones 6-7: retrieval
+# sentence-transformers installs PyTorch. On a laptop without a GPU, install the smaller
+# CPU build first:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers>=3.0,<6.0
+faiss-cpu>=1.8
+scikit-learn>=1.4          # offline hashing embedder (tests) and metrics
+
+# Milestone 8: local LLM through LangChain + Ollama (Ollama itself is a separate install)
+langchain-ollama>=0.2

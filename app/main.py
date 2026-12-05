@@ -15,10 +15,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app import __version__
-from app.api import health
+from app.api import ask, health, patients
 from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
+from app.database.repository import Repository, get_repository
 
 logger = logging.getLogger(__name__)
 
@@ -37,13 +38,23 @@ async def _unhandled_exception_handler(request: Request, exc: Exception) -> JSON
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    repository: Repository | None = None,
+    rag_service=None,
+) -> FastAPI:
     """Build the FastAPI application.
 
-    ``settings`` can be injected (used by tests); otherwise the cached
-    environment-based settings are used.
+    ``settings``, ``repository`` and ``rag_service`` can be injected (used by tests);
+    otherwise they are built from the cached environment-based settings. PostgreSQL tables
+    are created with ``alembic upgrade head``; a SQLite URL gets its tables automatically.
     """
     settings = settings or get_settings()
+    if repository is None:
+        repository = get_repository(settings)
+        if settings.database_url.startswith("sqlite") and hasattr(repository, "create_all"):
+            repository.create_all()
     setup_logging(settings)
 
     @asynccontextmanager
@@ -67,5 +78,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.dependency_overrides[get_settings] = lambda: settings
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(Exception, _unhandled_exception_handler)
+    app.state.settings = settings
+    app.state.repository = repository
+    app.state.rag = rag_service  # built on the first /ask request when not injected
     app.include_router(health.router)
+    app.include_router(patients.router)
+    app.include_router(ask.router)
     return app
