@@ -94,3 +94,15 @@ def test_ask(seeded):
         },
     )
     assert general.status_code == 200 and general.json()["evidence"] == []
+
+
+def test_web_ui_and_helpers(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert "MedRAG" in page.text and "/ask" in page.text
+    info = client.get("/system").json()
+    assert info["database"] == "memory" and info["offline_standins"] is True
+    first = client.post("/demo/seed-synthetic").json()
+    assert first["reports_added"] == 15 and "P101" in first["patients"]
+    assert client.post("/demo/seed-synthetic").json()["reports_added"] == 0  # idempotent
+    assert len(client.get("/patients").json()) == 5

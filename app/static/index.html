@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedRAG · Longitudinal lab records</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #14212b;
+    --ink-2: #4a5966;
+    --ink-3: #7d8a96;
+    --line: #e3e7ea;
+    --bg: #f5f6f4;
+    --panel: #ffffff;
+    --accent: #0f766e;
+    --accent-soft: #e3f2ef;
+    --r: #c2410c;          /* patient-record evidence */
+    --r-soft: #fdeee4;
+    --k: #1d4ed8;          /* knowledge evidence */
+    --k-soft: #e6edfc;
+    --ok: #15803d;  --ok-soft: #e3f4e8;
+    --warn: #a16207; --warn-soft: #fbf1d9;
+    --bad: #b91c1c; --bad-soft: #fbe5e5;
+    --radius: 10px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Noto Sans",
+            "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.5 var(--sans); color: var(--ink); background: var(--bg); }
+  button { font: inherit; cursor: pointer; }
+  input, textarea, select { font: inherit; color: inherit; }
+
+  .app { display: grid; grid-template-columns: 264px 1fr; grid-template-rows: 56px 1fr; height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+           background: var(--ink); color: #fff; }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+  .brand span { color: #5eead4; }
+  .tagline { color: #a9b6c0; font-size: 13px; }
+  .sys { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: #cdd6dd; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+          background: rgba(255,255,255,.08); white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #5eead4; }
+  .dot.warn { background: #fbbf24; }
+
+  aside { border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .side-head { padding: 16px 16px 8px; display: flex; align-items: center; justify-content: space-between; }
+  .side-head h2 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+  .patients { flex: 1; overflow: auto; padding: 4px 8px; }
+  .patient { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px;
+             border-radius: 8px; color: var(--ink); }
+  .patient:hover { background: var(--bg); }
+  .patient.active { background: var(--accent-soft); }
+  .patient b { font-family: var(--mono); font-size: 13px; }
+  .patient small { display: block; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-foot { padding: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .new-patient { display: flex; gap: 6px; }
+  .new-patient input { flex: 1; min-width: 0; width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; }
+
+  .btn { border: 1px solid var(--line); background: var(--panel); padding: 7px 12px; border-radius: 8px; color: var(--ink); }
+  .btn:hover { border-color: #c5ccd2; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #0d655e; }
+  .btn.ghost { border-color: transparent; background: none; color: var(--ink-2); }
+  .btn.small { padding: 4px 9px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  main { overflow: auto; min-height: 0; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 22px 28px 40px; }
+  .phead { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
+  .phead h1 { margin: 0; font-size: 22px; font-family: var(--mono); }
+  .phead p { margin: 2px 0 0; color: var(--ink-2); }
+  .stats { margin-left: auto; display: flex; gap: 8px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; text-align: right; }
+  .stat b { display: block; font-size: 17px; }
+  .stat span { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .tab { border: 0; background: none; padding: 10px 14px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  /* Ask */
+  .chat { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+  .q { align-self: flex-end; max-width: 75%; background: var(--ink); color: #fff; padding: 9px 14px;
+       border-radius: 14px 14px 4px 14px; }
+  .q small { display: block; color: #a9b6c0; font-size: 11px; margin-top: 2px; }
+  .answers { display: grid; gap: 12px; }
+  .answers.compare { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ans { padding: 14px 16px; }
+  .ans-head { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-size: 12px; }
+  .cfg { font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .meta { color: var(--ink-3); }
+  .ans-body { white-space: normal; }
+  .ans-body p { margin: 0 0 6px; }
+  .ans-body .sec { font-weight: 600; margin-top: 8px; }
+  .ans.abstained { background: #fafaf9; border-style: dashed; }
+  .ans.abstained .ans-body { color: var(--ink-2); }
+  .cite { display: inline-block; font: 600 11px/1 var(--mono); padding: 3px 5px; border-radius: 5px; margin: 0 1px;
+          vertical-align: 1px; border: 0; }
+  .cite.R { background: var(--r-soft); color: var(--r); }
+  .cite.K { background: var(--k-soft); color: var(--k); }
+  .cite:hover, .cite.on { outline: 2px solid currentColor; }
+  .sources { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .sources > div { display: grid; gap: 4px; margin-top: 6px; }
+  .src { display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 12.5px; padding: 6px; border-radius: 6px; align-items: start; }
+  .src .txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .src.on .txt { -webkit-line-clamp: unset; }
+  details.sources summary { cursor: pointer; font-size: 12px; color: var(--ink-3); list-style: none; }
+  details.sources summary::before { content: "▸ "; }
+  details.sources[open] summary::before { content: "▾ "; }
+  .src.on { background: #fffbea; }
+  .src .where { color: var(--ink-3); font-size: 11.5px; }
+  .warns { margin-top: 8px; font-size: 12px; color: var(--warn); background: var(--warn-soft); padding: 6px 9px; border-radius: 6px; }
+  .disc { margin-top: 8px; font-size: 11.5px; color: var(--ink-3); }
+  .err { color: var(--bad); background: var(--bad-soft); padding: 10px 12px; border-radius: 8px; }
+
+  .composer { position: sticky; bottom: 0; padding: 12px; display: grid; gap: 10px; box-shadow: 0 -8px 24px rgba(20,33,43,.05); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 2px; background: var(--bg); }
+  .seg button { border: 0; background: none; padding: 5px 11px; border-radius: 7px; color: var(--ink-2); font-size: 13px; }
+  .seg button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .composer textarea { width: 100%; resize: none; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+                       min-height: 46px; max-height: 140px; }
+  .composer textarea:focus, .new-patient input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .examples { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ex { border: 1px dashed #cfd6db; background: none; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--ink-2); }
+  .ex:hover { border-color: var(--accent); color: var(--accent); }
+  .hint { font-size: 12px; color: var(--ink-3); }
+
+  /* Reports */
+  .drop { display: block; cursor: pointer; border: 2px dashed #cbd3d9; border-radius: var(--radius); padding: 22px; text-align: center; color: var(--ink-2);
+          background: var(--panel); transition: .15s; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop b { color: var(--ink); }
+  .uploads { margin: 10px 0 0; display: grid; gap: 6px; }
+  .up { font-size: 13px; padding: 7px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3);
+       font-weight: 600; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.doc { cursor: pointer; }
+  tr.doc:hover td { background: #fafbfa; }
+  .num { font-family: var(--mono); }
+  .badge { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; margin-right: 3px; white-space: nowrap; }
+  .b-valid { background: var(--ok-soft); color: var(--ok); }
+  .b-needs_review { background: var(--warn-soft); color: var(--warn); }
+  .b-invalid { background: var(--bad-soft); color: var(--bad); }
+  .flag { font: 11px var(--mono); color: var(--warn); }
+  .obs td { font-size: 13px; padding: 6px 12px; background: #fbfbfa; }
+  .snippet { font: 11.5px var(--mono); color: var(--ink-3); }
+  .empty { text-align: center; color: var(--ink-3); padding: 28px; }
+
+  /* Trends */
+  .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .trend { padding: 14px 16px; }
+  .trend h3 { margin: 0; font-size: 15px; text-transform: capitalize; }
+  .trend .unit { color: var(--ink-3); font-weight: 400; font-size: 12.5px; text-transform: none; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .chip { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--ink-2); }
+  .chip.up, .chip.down { background: var(--k-soft); color: var(--k); }
+  .chip.out { background: var(--bad-soft); color: var(--bad); }
+  .chip.in { background: var(--ok-soft); color: var(--ok); }
+  .chip.back { background: var(--accent-soft); color: var(--accent); }
+  .trend svg { width: 100%; height: 120px; display: block; margin: 4px 0; }
+  .trend p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .banner { padding: 10px 14px; border-radius: 8px; background: var(--warn-soft); color: #6b4a07; font-size: 13px; margin-bottom: 14px; }
+
+  /* Welcome */
+  .welcome { max-width: 640px; margin: 60px auto; padding: 28px 32px; }
+  .welcome h1 { margin: 0 0 6px; font-size: 24px; }
+  .welcome ol { padding-left: 20px; color: var(--ink-2); }
+  .welcome li { margin: 6px 0; }
+  .legend { display: flex; gap: 14px; margin-top: 14px; font-size: 12.5px; color: var(--ink-2); }
+
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 9px 16px; border-radius: 9px; font-size: 13px; opacity: 0; transition: .2s; pointer-events: none; z-index: 9; }
+  .toast.show { opacity: 1; }
+  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--line); border-top-color: var(--accent);
+          border-radius: 50%; animation: s .7s linear infinite; vertical-align: -2px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 56px auto 1fr; }
+    aside { max-height: 210px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .answers.compare { grid-template-columns: 1fr; }
+    .tagline, .stats { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Med<span>RAG</span></div>
+    <div class="tagline">Longitudinal lab records · evidence-grounded answers</div>
+    <div class="sys" id="sys"></div>
+  </header>
+
+  <aside>
+    <div class="side-head"><h2>Patients</h2></div>
+    <div class="patients" id="patients"></div>
+    <div class="side-foot">
+      <form class="new-patient" id="newPatient">
+        <input id="newId" placeholder="New patient ID, e.g. P001" maxlength="64" autocomplete="off">
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <button class="btn" id="seedBtn">Load demo patients P101–P105</button>
+    </div>
+  </aside>
+
+  <main><div class="wrap" id="view"></div></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n === null || n === undefined ? "–" : Number(n).toLocaleString("en-IN", { maximumFractionDigits: 3 }));
+
+const CONFIGS = [
+  { id: "general", letter: "A", label: "A · General" },
+  { id: "patient", letter: "B", label: "B · Patient" },
+  { id: "dual", letter: "C", label: "C · Dual" },
+  { id: "compare", letter: "", label: "Compare A·B·C" },
+];
+const EXAMPLES = [
+  "How has my haemoglobin changed over time?",
+  "Mera HbA1c time ke saath kaise badla hai?",
+  "मेरा सबसे हाल का TSH कितना है?",
+  "What does a high TSH usually suggest?",
+  "What was my vitamin D level in 2019?",
+];
+
+const state = { patients: [], current: null, tab: "ask", config: "dual", chats: {}, docs: [], openDoc: null };
+
+// ---------------------------------------------------------------- API
+async function api(path, options = {}) {
+  const res = await fetch(path, options);
+  if (res.status === 204) return null;
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    let d = body.detail;
+    if (Array.isArray(d)) d = d.map((x) => x.msg).join("; ");
+    else if (d && typeof d === "object") d = d.message || JSON.stringify(d);
+    throw new Error(d || `Request failed (${res.status})`);
+  }
+  return body;
+}
+const post = (path, data) => api(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify(data) });
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// ---------------------------------------------------------------- system + patients
+async function loadSystem() {
+  try {
+    const s = await api("/system");
+    $("#sys").innerHTML =
+      `<span class="pill"><span class="dot ${s.offline_standins ? "warn" : ""}"></span>${esc(s.llm_model)}</span>` +
+      `<span class="pill">${esc(s.embedding_model.split("/").pop())}</span>` +
+      `<span class="pill">${esc(s.database)}</span>`;
+    if (s.offline_standins) $("#sys").title = "Offline stand-ins: answers restate evidence; no language model.";
+  } catch { /* header info is optional */ }
+}
+
+async function loadPatients(select) {
+  state.patients = await api("/patients");
+  renderPatients();
+  const id = select || state.current || (state.patients[0] && state.patients[0].patient_id);
+  if (id && state.patients.some((p) => p.patient_id === id)) await openPatient(id);
+  else renderWelcome();
+}
+
+function renderPatients() {
+  $("#patients").innerHTML = state.patients.length
+    ? state.patients.map((p) => `
+        <button class="patient ${p.patient_id === state.current ? "active" : ""}" data-id="${esc(p.patient_id)}">
+          <b>${esc(p.patient_id)}</b><small>${esc(p.display_name || "—")}</small>
+        </button>`).join("")
+    : `<div class="hint" style="padding:8px 10px">No patients yet.</div>`;
+}
+
+async function openPatient(id) {
+  state.current = id;
+  renderPatients();
+  state.docs = await api(`/patients/${encodeURIComponent(id)}/reports`);
+  state.openDoc = null;
+  render();
+}
+
+// ---------------------------------------------------------------- layout
+function render() {
+  const p = state.patients.find((x) => x.patient_id === state.current);
+  if (!p) return renderWelcome();
+  const counts = { valid: 0, needs_review: 0, invalid: 0 };
+  for (const d of state.docs) for (const [k, v] of Object.entries(d.status_counts || {})) counts[k] = (counts[k] || 0) + v;
+  $("#view").innerHTML = `
+    <div class="phead">
+      <div><h1>${esc(p.patient_id)}</h1><p>${esc(p.display_name || "Pseudonymous patient")}</p></div>
+      <div class="stats">
+        <div class="stat"><b>${state.docs.length}</b><span>reports</span></div>
+        <div class="stat"><b>${counts.valid}</b><span>valid values</span></div>
+        <div class="stat"><b>${counts.needs_review + counts.invalid}</b><span>flagged</span></div>
+      </div>
+    </div>
+    <div class="tabs">
+      ${["ask", "reports", "trends"].map((t) => `<button class="tab ${state.tab === t ? "active" : ""}" data-tab="${t}">
+        ${{ ask: "Ask a question", reports: "Reports", trends: "Trends" }[t]}</button>`).join("")}
+    </div>
+    <div id="tabBody"></div>`;
+  ({ ask: renderAsk, reports: renderReports, trends: renderTrends })[state.tab]();
+}
+
+function renderWelcome() {
+  state.current = null;
+  $("#view").innerHTML = `
+    <div class="card welcome">
+      <h1>Welcome</h1>
+      <p>Store laboratory reports over time, see how each value changed, and ask questions in
+         English, Hindi or Hinglish. Every answer cites its evidence.</p>
+      <ol>
+        <li>Add a patient on the left, or click <b>Load demo patients</b> for five synthetic histories.</li>
+        <li>Open <b>Reports</b> and drop PDF, JPG or PNG lab reports.</li>
+        <li>See <b>Trends</b>, then <b>Ask a question</b> with configuration A, B, C or all three.</li>
+      </ol>
+      <div class="legend">
+        <span><span class="cite R">R1</span> from the patient's own report</span>
+        <span><span class="cite K">K1</span> from general medical knowledge</span>
+      </div>
+      <p class="hint" style="margin-top:16px">Use synthetic or de-identified data only. This is an educational
+         prototype, not a diagnostic tool.</p>
+    </div>`;
+}
+
+// ---------------------------------------------------------------- Ask
+function renderAsk() {
+  const chat = state.chats[state.current] || [];
+  $("#tabBody").innerHTML = `
+    <div class="chat" id="chat">${chat.length ? chat.map(renderTurn).join("") :
+      `<div class="empty">Ask about this patient's results, or about lab tests in general.</div>`}</div>
+    <div class="card composer">
+      <div class="row">
+        <div class="seg" id="seg">${CONFIGS.map((c) =>
+          `<button data-cfg="${c.id}" class="${state.config === c.id ? "on" : ""}">${c.label}</button>`).join("")}</div>
+        <span class="hint" id="cfgHint">${cfgHint()}</span>
+      </div>
+      <form id="askForm" class="row" style="flex-wrap:nowrap">
+        <textarea id="question" rows="1" placeholder="Ask in English, हिन्दी or Hinglish…"></textarea>
+        <button class="btn primary" id="askBtn" type="submit">Ask</button>
+      </form>
+      <div class="examples">${EXAMPLES.map((e) => `<button class="ex" type="button">${esc(e)}</button>`).join("")}</div>
+    </div>`;
+  const box = $("#chat"); box.lastElementChild?.scrollIntoView({ block: "end" });
+}
+
+function cfgHint() {
+  return {
+    general: "General medical knowledge only — cannot see this patient's reports.",
+    patient: "This patient's own reports only.",
+    dual: "Patient reports and general knowledge, kept apart.",
+    compare: "Runs all three configurations side by side.",
+  }[state.config];
+}
+
+function renderTurn(turn) {
+  const answers = turn.answers.map(renderAnswer).join("");
+  return `<div class="q">${esc(turn.question)}<small>${esc(turn.label)}</small></div>
+          <div class="answers ${turn.answers.length > 1 ? "compare" : ""}">${answers}${
+            turn.pending ? `<div class="card ans"><span class="spin"></span> Thinking…</div>` : ""}</div>`;
+}
+
+function renderAnswer(a, i, all) {
+  if (a.error) return `<div class="card ans"><div class="ans-head"><span class="cfg">${esc(a.letter)}</span></div>
+                       <div class="err">${esc(a.error)}</div></div>`;
+  const letter = { general: "A", patient: "B", dual: "C" }[a.configuration];
+  const lang = { en: "English", hi: "Hindi", hinglish: "Hinglish" }[a.language] || a.language;
+  const uid = Math.random().toString(36).slice(2, 8);
+  const sources = (a.citations || []).map((c) => `
+      <div class="src" data-src="${uid}-${esc(c.citation)}">
+        <span class="cite ${c.kind}">${esc(c.citation)}</span>
+        <div><div class="txt">${esc(c.text.split(" Source line:")[0])}</div><div class="where">${esc(c.source)}</div></div>
+      </div>`).join("");
+  return `<div class="card ans ${a.abstained ? "abstained" : ""}">
+    <div class="ans-head"><span class="cfg">${letter} · ${esc(a.configuration)}</span>
+      <span class="meta">${esc(lang)} · ${fmt(a.latency_ms)} ms</span>
+      ${a.abstained ? `<span class="badge b-needs_review">abstained</span>` : ""}</div>
+    <div class="ans-body">${formatAnswer(a.answer, uid)}</div>
+    ${sources ? `<details class="sources" ${all && all.length > 1 ? "" : "open"}><summary>Sources · ${a.citations.length}</summary><div>${sources}</div></details>` : ""}
+    ${a.warnings && a.warnings.length ? `<div class="warns">⚠ ${a.warnings.map(esc).join("<br>⚠ ")}</div>` : ""}
+    <div class="disc">${esc(a.disclaimer)}</div></div>`;
+}
+
+const HEADERS = ["From your reports:", "General medical information:", "आपकी रिपोर्टों से:",
+                 "सामान्य चिकित्सा जानकारी:", "Aapki reports se:", "General medical jaankari:"];
+function formatAnswer(text, uid) {
+  return text.split(/\n+/).filter((l) => l.trim()).map((line) => {
+    const cls = HEADERS.includes(line.trim()) ? "sec" : "";
+    const html = esc(line).replace(/\[((?:[RK]\d+)(?:\s*[,;]\s*[RK]\d+)*)\]/g, (_, group) =>
+      group.split(/\s*[,;]\s*/).map((c) =>
+        `<button class="cite ${c[0]}" data-cite="${uid}-${c}" type="button">${c}</button>`).join(""));
+    return `<p class="${cls}">${html}</p>`;
+  }).join("");
+}
+
+async function ask(question) {
+  const id = state.current;
+  const configs = state.config === "compare" ? ["general", "patient", "dual"] : [state.config];
+  const label = CONFIGS.find((c) => c.id === state.config).label;
+  const turn = { question, label, answers: [], pending: true };
+  (state.chats[id] = state.chats[id] || []).push(turn);
+  renderAsk();
+  $("#askBtn").disabled = true;
+  for (const configuration of configs) {
+    try {
+      turn.answers.push(await post("/ask", { question, patient_id: id, configuration }));
+    } catch (e) {
+      turn.answers.push({ error: e.message, letter: { general: "A", patient: "B", dual: "C" }[configuration] });
+    }
+    if (state.current === id && state.tab === "ask") renderAsk();
+  }
+  turn.pending = false;
+  if (state.current === id && state.tab === "ask") renderAsk();
+}
+
+// ---------------------------------------------------------------- Reports
+function renderReports() {
+  const rows = state.docs.map((d) => {
+    const c = d.status_counts || {};
+    const badges = ["valid", "needs_review", "invalid"].filter((k) => c[k])
+      .map((k) => `<span class="badge b-${k}">${c[k]} ${k.replace("_", " ")}</span>`).join("");
+    const open = state.openDoc && state.openDoc.document.document_id === d.document_id;
+    return `<tr class="doc" data-doc="${esc(d.document_id)}">
+        <td>${open ? "▾" : "▸"} ${esc(d.filename)}<div class="snippet">${esc(d.document_id)}</div></td>
+        <td class="num">${esc(d.observation_date || "no date")}<div class="snippet">${esc(d.date_source)}</div></td>
+        <td>${esc(d.source_type.replace("_", " "))}</td>
+        <td>${badges || "<span class='hint'>no values</span>"}</td>
+        <td style="text-align:right"><button class="btn ghost small" data-del="${esc(d.document_id)}">Delete</button></td>
+      </tr>${open ? renderObservations(state.openDoc) : ""}`;
+  }).join("");
+  $("#tabBody").innerHTML = `
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" multiple hidden>
+      <b>Drop lab reports here</b> or click to choose · PDF, JPG, PNG<br>
+      <span class="hint">Each file is read (text layer or OCR), values are extracted and validated, then stored.
+        The patient ID printed on the report should match <b>${esc(state.current)}</b>.</span>
+    </label>
+    <div class="uploads" id="uploads"></div>
+    <div class="card" style="margin-top:16px">
+      <table><thead><tr><th>Report</th><th>Date</th><th>Source</th><th>Values</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5" class="empty">No reports yet.</td></tr>`}</tbody></table>
+    </div>`;
+}
+
+function renderObservations(detail) {
+  const obs = detail.observations;
+  if (!obs.length) return `<tr class="obs"><td colspan="5" class="empty">No values were extracted.</td></tr>`;
+  const body = obs.map((o) => {
+    const value = o.value !== null && o.value !== undefined ? `${o.value_operator || ""}${fmt(o.value)}` : esc(o.value_text || o.value_raw);
+    return `<tr><td><b>${esc(o.test_name_normalized || "unrecognised")}</b><div class="snippet">${esc(o.test_name_original)}</div></td>
+      <td class="num">${value} ${esc(o.normalized_unit || o.unit || "")} ${o.abnormal_flag_as_printed ? `<b>${esc(o.abnormal_flag_as_printed)}</b>` : ""}</td>
+      <td class="num">${esc(o.reference_text || "–")}</td>
+      <td><span class="badge b-${o.validation_status}">${esc(o.validation_status.replace("_", " "))}</span>
+        ${o.flags.map((f) => `<div class="flag">${esc(f)}</div>`).join("")}</td>
+      <td class="snippet">p${o.source_page} · line ${o.source_line_number}<br>${esc(o.evidence_snippet)}</td></tr>`;
+  }).join("");
+  return `<tr class="obs"><td colspan="5" style="padding:0">
+    <table><thead><tr><th>Test</th><th>Value</th><th>Printed range</th><th>Status</th><th>Source</th></tr></thead>
+    <tbody>${body}</tbody></table></td></tr>`;
+}
+
+async function upload(files) {
+  const id = state.current;
+  for (const file of files) {
+    const line = document.createElement("div");
+    line.className = "up";
+    line.innerHTML = `<span class="spin"></span> Reading <b>${esc(file.name)}</b>…`;
+    $("#uploads")?.prepend(line);
+    const form = new FormData(); form.append("file", file);
+    try {
+      const r = await api(`/patients/${encodeURIComponent(id)}/reports`, { method: "POST", body: form });
+      const c = r.document.status_counts;
+      line.innerHTML = `✓ <b>${esc(file.name)}</b>: ${r.observation_count} values (${c.valid || 0} valid,
+        ${c.needs_review || 0} need review, ${c.invalid || 0} invalid)` +
+        (r.warnings.length ? `<div class="flag">${r.warnings.map(esc).join("<br>")}</div>` : "");
+    } catch (e) {
+      line.innerHTML = `<span style="color:var(--bad)">✕ <b>${esc(file.name)}</b>: ${esc(e.message)}</span>`;
+    }
+  }
+  if (state.current === id) {
+    const keep = $("#uploads")?.innerHTML;
+    state.docs = await api(`/patients/${encodeURIComponent(id)}/reports`);
+    render();
+    if (keep && $("#uploads")) $("#uploads").innerHTML = keep;
+  }
+}
+
+// ---------------------------------------------------------------- Trends
+async function renderTrends() {
+  $("#tabBody").innerHTML = `<div class="empty"><span class="spin"></span></div>`;
+  let data;
+  try { data = await api(`/patients/${encodeURIComponent(state.current)}/trends`); }
+  catch (e) { $("#tabBody").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const excluded = data.excluded_not_valid + data.excluded_undated;
+  $("#tabBody").innerHTML = `
+    ${excluded ? `<div class="banner">${excluded} value(s) were not used: ${data.excluded_not_valid} need review or are invalid,
+       ${data.excluded_undated} have no date. Trends use valid, dated values only.</div>` : ""}
+    ${data.trends.length ? `<div class="tgrid">${data.trends.map(renderTrend).join("")}</div>`
+      : `<div class="card empty">No valid, dated values yet. Upload reports first.</div>`}
+    <p class="hint" style="margin-top:14px">${esc(data.disclaimer)}</p>`;
+}
+
+const DIR = { increasing: ["↗ increasing", "up"], decreasing: ["↘ decreasing", "down"], stable: ["→ stable", ""],
+              fluctuating: ["↕ fluctuating", "up"], insufficient_data: ["insufficient data", ""], not_numeric: ["text results", ""] };
+const PAT = { within_range: ["within range", "in"], newly_outside_range: ["newly outside range", "out"],
+              repeatedly_outside_range: ["repeatedly outside range", "out"], returned_to_range: ["returned to range", "back"],
+              single_outside_range: ["outside range", "out"], unknown: ["no range printed", ""] };
+
+function renderTrend(t) {
+  const d = DIR[t.direction] || [t.direction, ""], p = PAT[t.range_pattern] || [t.range_pattern, ""];
+  return `<div class="card trend">
+    <h3>${esc(t.test_name.replace(/_/g, " "))} <span class="unit">${esc(t.unit || "")}</span></h3>
+    <div class="chips"><span class="chip ${d[1]}">${d[0]}</span><span class="chip ${p[1]}">${p[0]}</span>
+      <span class="chip">${t.n_points} value${t.n_points === 1 ? "" : "s"}</span></div>
+    ${sparkline(t)}
+    <p>${esc(t.summary)}</p>
+    ${t.notes.map((n) => `<p class="flag">${esc(n)}</p>`).join("")}</div>`;
+}
+
+function sparkline(t) {
+  const pts = t.points.filter((p) => p.value !== null && p.value !== undefined);
+  if (!pts.length) return "";
+  const W = 300, H = 120, L = 34, R = 10, T = 10, B = 22;
+  const lows = pts.map((p) => p.reference_low).filter((v) => v !== null && v !== undefined);
+  const highs = pts.map((p) => p.reference_high).filter((v) => v !== null && v !== undefined);
+  const lo = lows.length ? lows[lows.length - 1] : null, hi = highs.length ? highs[highs.length - 1] : null;
+  const vals = pts.map((p) => p.value).concat(lo ?? [], hi ?? []);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const pad = (max - min || Math.abs(max) || 1) * 0.15; min -= pad; max += pad;
+  const t0 = new Date(pts[0].observation_date).getTime(), t1 = new Date(pts[pts.length - 1].observation_date).getTime();
+  const x = (p) => pts.length === 1 ? (L + W - R) / 2 : L + (new Date(p.observation_date).getTime() - t0) / (t1 - t0 || 1) * (W - L - R);
+  const y = (v) => T + (max - v) / (max - min) * (H - T - B);
+  const band = lo !== null || hi !== null
+    ? `<rect x="${L}" y="${y(hi ?? max)}" width="${W - L - R}" height="${Math.max(0, y(lo ?? min) - y(hi ?? max))}" fill="#e3f4e8"/>` : "";
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${x(p).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+  const color = { below: "#b91c1c", above: "#b91c1c", within: "#15803d", unknown: "#7d8a96" };
+  const dots = pts.map((p) => `<circle cx="${x(p)}" cy="${y(p.value)}" r="4" fill="${color[p.range_status]}" stroke="#fff" stroke-width="1.5">
+      <title>${esc(p.observation_date)}: ${fmt(p.value)} ${esc(p.unit || "")}</title></circle>`).join("");
+  const labels = [pts[0], pts[pts.length - 1]].filter((p, i, a) => i === 0 || p !== a[0]).map((p, i) =>
+    `<text x="${x(p)}" y="${H - 6}" font-size="10" fill="#7d8a96" text-anchor="${i ? "end" : "start"}">${esc(p.observation_date)}</text>`).join("");
+  const ticks = [max - pad, min + pad].map((v) => `<text x="${L - 5}" y="${y(v) + 3}" font-size="10" fill="#7d8a96" text-anchor="end">${fmt(+v.toPrecision(3))}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.test_name)} values over time">${band}
+    <path d="${path}" fill="none" stroke="#14212b" stroke-width="1.6"/>${dots}${labels}${ticks}</svg>`;
+}
+
+// ---------------------------------------------------------------- events
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("button, tr.doc");
+  if (!el) return;
+  if (el.matches(".patient")) { state.tab = state.tab || "ask"; return openPatient(el.dataset.id); }
+  if (el.matches(".tab")) { state.tab = el.dataset.tab; return render(); }
+  if (el.matches("[data-cfg]")) {
+    state.config = el.dataset.cfg;
+    document.querySelectorAll("[data-cfg]").forEach((b) => b.classList.toggle("on", b === el));
+    $("#cfgHint").textContent = cfgHint(); return;
+  }
+  if (el.matches(".ex")) { $("#question").value = el.textContent; $("#question").focus(); return; }
+  if (el.matches(".cite[data-cite]")) {
+    const src = document.querySelector(`[data-src="${el.dataset.cite}"]`);
+    document.querySelectorAll(".src.on, .cite.on").forEach((x) => x.classList.remove("on"));
+    if (src) { src.closest("details").open = true; src.classList.add("on"); el.classList.add("on"); src.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    return;
+  }
+  if (el.matches("[data-del]")) {
+    e.stopPropagation();
+    if (!confirm("Delete this report and all its values?")) return;
+    try { await api(`/patients/${encodeURIComponent(state.current)}/reports/${encodeURIComponent(el.dataset.del)}`, { method: "DELETE" }); }
+    catch (err) { return toast(err.message); }
+    state.docs = await api(`/patients/${encodeURIComponent(state.current)}/reports`);
+    state.openDoc = null; return render();
+  }
+  if (el.matches("tr.doc")) {
+    const docId = el.dataset.doc;
+    state.openDoc = state.openDoc && state.openDoc.document.document_id === docId ? null
+      : await api(`/patients/${encodeURIComponent(state.current)}/reports/${encodeURIComponent(docId)}`);
+    return renderReports();
+  }
+});
+
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (e.target.id === "askForm") {
+    const q = $("#question").value.trim();
+    if (q) ask(q);
+  }
+  if (e.target.id === "newPatient") {
+    const id = $("#newId").value.trim();
+    if (!id) return;
+    try { await post("/patients", { patient_id: id }); $("#newId").value = ""; state.tab = "reports"; await loadPatients(id); }
+    catch (err) { toast(err.message); }
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "question" && e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault(); $("#askForm").requestSubmit();
+  }
+});
+
+document.addEventListener("change", (e) => { if (e.target.id === "file") upload([...e.target.files]); });
+document.addEventListener("dragover", (e) => { const d = e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
+document.addEventListener("dragleave", (e) => { const d = e.target.closest("#drop"); if (d) d.classList.remove("over"); });
+document.addEventListener("drop", (e) => {
+  const d = e.target.closest("#drop"); if (!d) return;
+  e.preventDefault(); d.classList.remove("over"); upload([...e.dataTransfer.files]);
+});
+
+$("#seedBtn").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  try { const r = await post("/demo/seed-synthetic", {}); toast(`Demo patients ready (${r.reports_added} reports added)`);
+        await loadPatients(state.current || "P101"); }
+  catch (err) { toast(err.message); }
+  e.target.disabled = false;
+});
+
+loadSystem();
+loadPatients().catch((e) => { $("#view").innerHTML = `<div class="err">Cannot reach the API: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>

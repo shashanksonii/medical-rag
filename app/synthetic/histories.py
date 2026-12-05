@@ -220,8 +220,12 @@ def build_documents(
     return out
 
 
-def seed_repository(repo, patients: tuple[SyntheticPatient, ...] = PATIENTS) -> int:
-    """Store every synthetic patient and report in ``repo``. Returns the report count."""
+def seed_repository(
+    repo, patients: tuple[SyntheticPatient, ...] = PATIENTS, *, skip_existing: bool = False
+) -> int:
+    """Store every synthetic patient and report in ``repo``. Returns the number of reports
+    added. With ``skip_existing`` reports already stored are skipped instead of raising."""
+    from app.database.errors import AlreadyExistsError, DuplicateDocumentError
     from app.pipeline import store_extraction
 
     for patient in patients:
@@ -229,6 +233,11 @@ def seed_repository(repo, patients: tuple[SyntheticPatient, ...] = PATIENTS) -> 
             repo.add_patient(patient.patient_id, patient.display_name)
     count = 0
     for _patient, doc, result in build_documents(patients):
-        store_extraction(repo, doc, result)
+        try:
+            store_extraction(repo, doc, result)
+        except (AlreadyExistsError, DuplicateDocumentError):
+            if not skip_existing:
+                raise
+            continue
         count += 1
     return count

@@ -216,11 +216,22 @@ patient) and `observations` (every extracted value with its provenance, flags an
 observation query filters by `patient_id`. All statuses are stored; only `valid` observations
 are used for trends and answers.
 
-## API (Milestones 4, 5, 8)
+## Web app
 
 ```powershell
-uvicorn app.main:create_app --factory --reload     # then open http://127.0.0.1:8000/docs
+uvicorn app.main:create_app --factory --reload
 ```
+
+Open **<http://127.0.0.1:8000>**. Click **Load demo patients** (or add your own patient ID), drop
+PDF/JPG/PNG reports on the **Reports** tab (click a report to see every extracted value with its
+status, flags and source line), see **Trends** (charts with the printed reference band), and
+**Ask a question** in English, Hindi or Hinglish with configuration A, B, C or all three side
+by side. Click an `R1`/`K1` chip to highlight its source. The page is one file,
+`app/static/index.html`, with no build step and no internet needed.
+
+## API (Milestones 4, 5, 8)
+
+Interactive API documentation: <http://127.0.0.1:8000/docs>
 
 | Method and path | What it does |
 |---|---|
@@ -232,6 +243,9 @@ uvicorn app.main:create_app --factory --reload     # then open http://127.0.0.1:
 | `GET /patients/{id}/observations?test=&status=&start=&end=` | Stored observations |
 | `GET /patients/{id}/trends?test=` | Descriptive trends (Milestone 5) |
 | `POST /ask` | `{"question", "patient_id", "configuration": "general"/"patient"/"dual"}` |
+| `GET /system` | Configured model, embedder and database |
+| `POST /demo/seed-synthetic` | Load synthetic patients P101-P105 (skips reports already stored) |
+| `GET /` | The web app |
 
 Example upload: `curl -F "file=@data/synthetic_reports/sample_digital.pdf" http://127.0.0.1:8000/patients/P001/reports`
 (`python -m scripts.make_history_pdfs` writes the synthetic histories as PDFs to upload.)
